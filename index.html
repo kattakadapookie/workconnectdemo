@@ -47,16 +47,11 @@ main{width:100%;max-width:1200px}img,input,select{max-width:100%}
 <main id="app"></main>
 <script>
 const CATS=['Photography','Electrical','Plumbing','Driving','Digital marketing'];
-const seed=()=>({users:[{u:'customer',pw:'demo123',role:'customer'},{u:'worker',pw:'demo123',role:'worker',wid:'w1'},{u:'admin',pw:'demo123',role:'admin'}],user:'',view:'signup',role:'customer',me:'w1',cats:CATS.slice(),log:[],
-workers:[
-{id:'w1',name:'Photographer A',cat:'Photography',exp:3,rating:4.4,jobs:21,type:'Independent',lic:'Verified',fixed:0},
-{id:'w2',name:'Photographer B',cat:'Photography',exp:7,rating:4.8,jobs:64,type:'Verified Partner',lic:'Verified',fixed:0},
-{id:'w3',name:'Photographer C',cat:'Photography',exp:5,rating:4.6,jobs:38,type:'Company Employee',lic:'Verified',fixed:14500},
-{id:'w4',name:'Rahul K',cat:'Electrical',exp:6,rating:4.7,jobs:52,type:'Company Employee',lic:'Verified',fixed:900},
-{id:'w5',name:'Anil P',cat:'Plumbing',exp:2,rating:4.1,jobs:9,type:'Independent',lic:'Pending',fixed:0}],
-jobs:[{id:1,owner:'customer',title:'Wedding photography',cat:'Photography',desc:'Full-day wedding coverage',loc:'Tirur',budget:15000,status:'Open',bids:[{w:'w1',price:12000,note:'One photographer, 300 edited photos'},{w:'w2',price:14000,note:'Two photographers and an album'},{w:'w3',price:13500,note:'Photos and a short highlight video'}],msgs:[]}],
+const seed=()=>({users:[{u:'customer',pw:'demo123',role:'customer'},{u:'admin',pw:'demo123',role:'admin'}],user:'',view:'signup',role:'customer',me:'w1',cats:CATS.slice(),log:[],
+workers:[],
+jobs:[],
 fav:[]});
-let S=seed();try{const x=JSON.parse(localStorage.getItem('wc2'));if(x&&x.jobs)S=x}catch(e){}
+let S=seed();try{const x=JSON.parse(localStorage.getItem('wc3'));if(x&&x.jobs)S=x}catch(e){}
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const W=id=>S.workers.find(w=>w.id===id),rs=n=>'₹'+Number(n).toLocaleString('en-IN');
 const btn=(label,act,id,arg,cls,off)=>`<button class="${cls||''}" data-a="${act}" data-id="${id??''}" data-x="${arg??''}" ${off?'disabled':''}>${label}</button>`;
@@ -75,7 +70,7 @@ b=list.map((x,i)=>`<div class="bid">${i?'':'<div class="ok">Recommended match</d
 b+=S.workers.filter(w=>w.cat===j.cat&&w.fixed&&w.lic==='Verified').map(w=>`<div class="row">${btn(`Book ${esc(w.name)} directly for ${rs(w.fixed)}`,'direct',j.id,w.id)}</div>`).join('')+`<div class="row">${btn('Cancel request','cancel',j.id)}</div>`}
 else if(j.w){b=`<div class="bid">${info(W(j.w))}${W(j.w).phone?`<div>Call: ${esc(W(j.w).phone)}</div>`:''}</div>`;
 if(j.status==='Completed')b+=j.review?review(j):`<div class="row"><select id="st${j.id}" aria-label="Stars">${opts(['5','4','3','2','1'])}</select><input id="rv${j.id}" placeholder="Your review">${btn('Post review','rev',j.id,'','go')}</div>`}
-return`<div class="card">${head(j)}${b}${j.status==='Completed'?'':chat(j)}</div>`}).join('');h+='<h2>Our workers</h2><div class="tiles">'+S.workers.map(w=>`<div class="card">${info(w)}<div class="row">${btn('View profile','prof',w.id)}</div></div>`).join('')+'</div>';return h}
+return`<div class="card">${head(j)}${b}${j.status==='Completed'?'':chat(j)}</div>`}).join('');h+='<h2>Our workers</h2><div class="tiles">'+S.workers.map(w=>`<div class="card">${info(w)}<div class="row">${btn('View profile','prof',w.id)}</div></div>`).join('')+(S.workers.length?'':'<p class="m">No workers have joined yet.</p>')+'</div>';return h}
 function profile(){const w=W(S.prof),done=S.jobs.filter(j=>j.w===w.id&&j.review&&!j.review.removed),open=S.jobs.filter(j=>j.owner===S.user&&j.status==='Open');
 const acts=open.map(j=>{const b=j.bids.find(b=>b.w===w.id);return b?btn(`Select for ${esc(j.title)} at ${rs(b.price)}`,'pick',j.id,w.id,'go'):w.fixed&&w.lic==='Verified'&&w.cat===j.cat?btn(`Book for ${esc(j.title)} at ${rs(w.fixed)}`,'direct',j.id,w.id,'go'):''}).join('');
 return`<p>${btn('Back','back')}</p><div class="card"><h2 style="margin-top:0">${esc(w.name)}</h2><p>${esc(w.cat)}, ${w.type}. <span class="${w.lic==='Verified'?'ok':'bad'}">Licence ${w.lic.toLowerCase()}</span></p><p>★ ${w.rating||'New'}, ${w.exp} years experience, ${w.jobs} jobs done</p><p><b>Skills:</b> ${esc(w.skills||'Not added yet')}<br><b>Town:</b> ${esc(w.loc||'Not added yet')}<br><b>Daily rate:</b> ${w.rate?rs(w.rate):'Ask in the bid'}</p><p class="m">The phone number appears after you select this worker.</p><div class="row">${btn(S.fav.includes(w.id)?'♥ Favourite':'♡ Favourite','fav',w.id)}${acts}</div></div><h2>Reviews</h2>${done.map(j=>`<div class="card"><b>${esc(j.title)}</b>${review(j)}</div>`).join('')||'<p class="m">No written reviews yet.</p>'}`}
@@ -103,7 +98,7 @@ return`<div class="auth">${pitch}<div><h2>Create your account</h2><form class="c
 ${creds}${fl('Confirm password','pw2','type="password"')}<button class="go full">Create account</button></form><p>Already have an account? ${btn('Log in','view','login')}</p></div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-join]');if(!b)return;const w=b.dataset.join==='worker';S.tab=b.dataset.join;$('#signup [name=role]').value=S.tab;document.querySelectorAll('[data-join]').forEach(x=>x.className=x===b?'sel':'');for(const[i,on]of[['#wf',w],['#hf',!w]]){$(i).hidden=!on;$(i).disabled=!on}});
 function draw(msg){$('#nav').innerHTML=(S.in?`<b>${esc(S.user)} (${S.role==='customer'?'hirer':S.role})</b>${btn('Log out','logout')}`:btn('Home','view','home')+btn('Sign in','view','login')+btn('Join','view','signup','','go'))+btn('Reset demo','reset');
-$('#app').innerHTML=S.in&&(location.hash!=='#admin'||S.role==='admin')?{customer,worker,admin}[S.role]():gate();$('#toast').textContent=msg||'';try{localStorage.setItem('wc2',JSON.stringify(S))}catch(e){}}
+$('#app').innerHTML=S.in&&(location.hash!=='#admin'||S.role==='admin')?{customer,worker,admin}[S.role]():gate();$('#toast').textContent=msg||'';try{localStorage.setItem('wc3',JSON.stringify(S))}catch(e){}}
 document.addEventListener('click',e=>{const t=e.target.closest('button[data-a]');if(!t)return;const{a,id,x}=t.dataset,j=S.jobs.find(j=>j.id==id),v=p=>($('#'+p+id)?.value||'').trim();let m='';
 if(a==='prof'){S.prof=id;scrollTo(0,0)}
 if(['back','pick','direct','logout','reset'].includes(a))S.prof='';
